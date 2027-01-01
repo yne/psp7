@@ -23,6 +23,9 @@ env:
   RUSTUP_TOOLCHAIN: "1.99.1"
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # Published programs are made as small as possible, which takes longer. Pull requests
+  # only check that they can be built. tools/android/build.sh reads this, too.
+  PROFILE: ${{ github.event_name == 'pull_request' && 'release' || 'small' }}
 
 jobs:
   test:
@@ -49,10 +52,10 @@ jobs:
         include:
           - name: linux-x64
             target: x86_64-unknown-linux-gnu
-            file: paint
+            file: psp
           - name: windows-x64
             target: x86_64-pc-windows-gnu
-            file: paint.exe
+            file: psp.exe
             packages: gcc-mingw-w64-x86-64
     name: build ${{ matrix.name }}
     # The oldest Linux that still has support, as the program needs its glibc or newer.
@@ -68,22 +71,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - run: cargo build --locked --release -p app --target ${{ matrix.target }}
+      - run: cargo build --locked --profile "$PROFILE" -p app --target ${{ matrix.target }}
       - name: Pack
         run: |
           mkdir out
-          cp README.md "target/${{ matrix.target }}/release/${{ matrix.file }}" out/
+          cp README.md "target/${{ matrix.target }}/$PROFILE/${{ matrix.file }}" out/
           cd out
-          if [ "${{ matrix.file }}" = paint.exe ]; then
-            zip -9 "../paint-${{ matrix.name }}.zip" ./*
+          if [ "${{ matrix.file }}" = psp.exe ]; then
+            zip -9 "../psp-${{ matrix.name }}.zip" ./*
           else
             # Keeps the program executable.
-            tar -czf "../paint-${{ matrix.name }}.tar.gz" ./*
+            tar -czf "../psp-${{ matrix.name }}.tar.gz" ./*
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: paint-${{ matrix.name }}
-          path: paint-${{ matrix.name }}.*
+          name: psp-${{ matrix.name }}
+          path: psp-${{ matrix.name }}.*
           if-no-files-found: error
 
   macos:
@@ -95,19 +98,19 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -t aarch64-apple-darwin -t x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --locked --release -p app --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - run: cargo build --locked --profile "$PROFILE" -p app --target aarch64-apple-darwin --target x86_64-apple-darwin
       # One app for both processors. ditto keeps the signature and permissions.
       - name: Pack
         run: |
-          export ID="io.github.$GITHUB_REPOSITORY_OWNER.paint"
-          tools/macos/bundle.sh target/aarch64-apple-darwin/release/paint target/x86_64-apple-darwin/release/paint .
-          codesign --verify --strict Paint.app
-          lipo -info Paint.app/Contents/MacOS/paint
-          ditto -c -k --keepParent Paint.app paint-macos.zip
+          export ID="io.github.$GITHUB_REPOSITORY_OWNER.psp"
+          tools/macos/bundle.sh "target/aarch64-apple-darwin/$PROFILE/psp" "target/x86_64-apple-darwin/$PROFILE/psp" .
+          codesign --verify --strict "Paint Shop Portable.app"
+          lipo -info "Paint Shop Portable.app/Contents/MacOS/psp"
+          ditto -c -k --keepParent "Paint Shop Portable.app" psp-macos.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: paint-macos
-          path: paint-macos.zip
+          name: psp-macos
+          path: psp-macos.zip
           if-no-files-found: error
 
   android:
@@ -130,11 +133,11 @@ jobs:
             echo "$KEY" | base64 -d > "$KEYSTORE"
           fi
           tools/android/build.sh arm64-v8a
-          mv target/android/paint-arm64-v8a.apk paint-android-arm64.apk
+          mv target/android/psp-arm64-v8a.apk psp-android-arm64.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: paint-android
-          path: paint-android-arm64.apk
+          name: psp-android
+          path: psp-android-arm64.apk
           if-no-files-found: error
 
   web:
@@ -163,7 +166,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: paint-*
+          pattern: psp-*
           merge-multiple: true
       # Replaces the files of the one release, so that links to them stay valid.
       - name: Publish
@@ -176,9 +179,9 @@ jobs:
           notes="Built from $GITHUB_SHA on $(date -u +%F)."
           if gh release view latest >/dev/null 2>&1; then
             gh release edit latest --title "Latest build" --notes "$notes"
-            gh release upload latest paint-* --clobber
+            gh release upload latest psp-* --clobber
           else
-            gh release create latest paint-* --verify-tag --title "Latest build" --notes "$notes"
+            gh release create latest psp-* --verify-tag --title "Latest build" --notes "$notes"
           fi
 
   pages:

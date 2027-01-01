@@ -199,7 +199,7 @@ fn making_a_gradient() {
 
 #[test]
 fn loading_a_folder() {
-    let dir = std::env::temp_dir().join(format!("paint-materials-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("psp-materials-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut tile = Image::new(4, 4, [0, 0, 0, 255]);
     tile.set(0, 0, [255; 4]);

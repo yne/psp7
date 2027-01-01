@@ -126,7 +126,7 @@ pub struct Message(pub String);
 
 impl Dialog for Message {
     fn show(&mut self, ctx: &Context, _: &mut App) -> bool {
-        let outcome = dialog(ctx, "Paint", |ui| {
+        let outcome = dialog(ctx, "Paint Shop Portable", |ui| {
             ui.set_max_width(360.0);
             ui.label(&self.0);
             ui.add_space(6.0);

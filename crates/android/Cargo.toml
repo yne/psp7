@@ -5,7 +5,7 @@ edition.workspace = true
 
 # What Android loads. Empty everywhere else.
 [lib]
-name = "paint_android"
+name = "psp_android"
 crate-type = ["cdylib"]
 test = false
 doctest = false

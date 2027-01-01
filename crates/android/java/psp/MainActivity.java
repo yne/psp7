@@ -1,4 +1,4 @@
-package paint;
+package psp;
 
 import android.app.NativeActivity;
 import android.content.ClipData;
@@ -32,7 +32,7 @@ import java.util.concurrent.SynchronousQueue;
  */
 public class MainActivity extends NativeActivity {
     static {
-        System.loadLibrary("paint_android");
+        System.loadLibrary("psp_android");
     }
 
     private static native void pointer(int action, float x, float y, int buttons, int meta);

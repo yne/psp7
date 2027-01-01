@@ -136,7 +136,7 @@ fn save_dialog_shows_the_size_for_every_format() {
 #[test]
 fn saving_again_does_not_ask() {
     use engine::codec::{ExportOptions, Format, decode};
-    let folder = std::env::temp_dir().join(format!("paint-save-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("psp-save-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     let place = folder.join("picture.jpg");
     let asks = |h: &egui_kittest::Harness<'_, app::App>| h.query_by_label("Save As").is_some();

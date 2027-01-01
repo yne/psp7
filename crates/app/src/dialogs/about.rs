@@ -16,7 +16,7 @@ fn row(ui: &mut Ui, label: &str, value: &str) {
 
 impl Dialog for AboutDialog {
     fn show(&mut self, ctx: &Context, app: &mut App) -> bool {
-        let outcome = dialog(ctx, "About Paint", |ui| {
+        let outcome = dialog(ctx, "About Paint Shop Portable", |ui| {
             ui.set_max_width(400.0);
             rows(ui, "about", |ui| {
                 row(ui, "Version:", env!("CARGO_PKG_VERSION"));

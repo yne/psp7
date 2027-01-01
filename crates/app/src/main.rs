@@ -8,11 +8,14 @@ fn main() {}
 fn main() -> eframe::Result {
     use eframe::egui;
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1200.0, 800.0]),
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([1200.0, 800.0])
+            // Names the folder of the settings.
+            .with_app_id("psp"),
         ..Default::default()
     };
     eframe::run_native(
-        "Paint",
+        "Paint Shop Portable",
         options,
         Box::new(|cc| {
             let mut app = app::App::new(cc);
@@ -44,7 +47,8 @@ fn main() {
         if let Some(status) = document.get_element_by_id("status") {
             match result {
                 Ok(()) => status.remove(),
-                Err(e) => status.set_text_content(Some(&format!("Paint could not start: {e:?}"))),
+                Err(e) => status
+                    .set_text_content(Some(&format!("Paint Shop Portable could not start: {e:?}"))),
             }
         }
     });

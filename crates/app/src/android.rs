@@ -54,7 +54,7 @@ pub fn main(activity: AndroidApp) {
     };
     ACTIVITY.set(activity).ok();
     let result = eframe::run_native(
-        "Paint",
+        "Paint Shop Portable",
         options,
         Box::new(|cc| {
             CONTEXT.set(cc.egui_ctx.clone()).ok();
@@ -62,7 +62,7 @@ pub fn main(activity: AndroidApp) {
         }),
     );
     if let Err(e) = result {
-        eprintln!("Paint could not start: {e}");
+        eprintln!("Paint Shop Portable could not start: {e}");
     }
     call("quit", "", &[]).ok();
 }
@@ -314,7 +314,7 @@ fn receive(meta: i32, add: impl FnOnce(&mut Input, Modifiers)) {
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_paint_MainActivity_pointer(
+extern "system" fn Java_psp_MainActivity_pointer(
     _: JNIEnv<'_>,
     _: JClass<'_>,
     action: jint,
@@ -357,7 +357,7 @@ extern "system" fn Java_paint_MainActivity_pointer(
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_paint_MainActivity_wheel(
+extern "system" fn Java_psp_MainActivity_wheel(
     _: JNIEnv<'_>,
     _: JClass<'_>,
     x: jfloat,
@@ -377,7 +377,7 @@ extern "system" fn Java_paint_MainActivity_wheel(
 
 /// `plain` is the character without any modifier, `typed` the one with them.
 #[unsafe(no_mangle)]
-extern "system" fn Java_paint_MainActivity_key(
+extern "system" fn Java_psp_MainActivity_key(
     _: JNIEnv<'_>,
     _: JClass<'_>,
     down: jboolean,
@@ -459,7 +459,7 @@ fn key(code: i32, plain: i32) -> Option<Key> {
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_paint_MainActivity_insets(
+extern "system" fn Java_psp_MainActivity_insets(
     _: JNIEnv<'_>,
     _: JClass<'_>,
     left: jint,
@@ -474,7 +474,7 @@ extern "system" fn Java_paint_MainActivity_insets(
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_paint_MainActivity_opened(
+extern "system" fn Java_psp_MainActivity_opened(
     mut env: JNIEnv<'_>,
     _: JClass<'_>,
     uri: JString<'_>,

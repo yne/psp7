@@ -3,9 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paint</title>
-  <link data-trunk rel="rust" data-bin="paint" data-wasm-opt="0">
+  <title>Paint Shop Portable</title>
+  <link data-trunk rel="rust" data-bin="psp" data-wasm-opt="0">
   <link data-trunk rel="copy-dir" href="fonts">
+  <link data-trunk rel="copy-dir" href="icons">
+  <link data-trunk rel="copy-file" href="manifest.webmanifest">
+  <!-- These make the page installable as an app. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/maskable-512.png">
+  <meta name="theme-color" content="#808080">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #808080; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
