@@ -1,0 +1,25 @@
+[package]
+name = "engine"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png", "bmp", "jpeg", "webp"] }
+png = "0.18"
+image-webp = "0.2.5"
+jpeg-encoder = "0.7"
+rayon = "1.12"
+cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash", "fontconfig"] }
+zeno = "0.3.3"
+heifer = { version = "1.12", default-features = false, features = [
+    "heic",
+    "encoder",
+    "avif",
+    "avif-encoder",
+    "unci-compression",
+] }
+
+# Clearly better lossy compression than image-webp, but written in C. The browser
+# version uses the encoder of the browser instead.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+webp = { version = "0.3.1", default-features = false }

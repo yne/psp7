@@ -1,0 +1,27 @@
+brightnesscontrast_50_0 32908 101=50 111=0
+brightnesscontrast_0_50 32908 101=0 111=50
+brightnesscontrast_0_-50 32908 101=0 111=-50
+brightnesscontrast_-60_30 32908 101=-60 111=30
+gammacorrection_2 32912 1489=2.00
+gammacorrection_0.5 32912 1489=0.50
+redgreenblue_30_-40_0 32911 101=30 111=-40 121=0
+huesaturationlightness_60 32948 3213=60
+huesaturationlightness_60_50 32948 3214=50
+huesaturationlightness_60_-50 32948 3214=-50
+huesaturationlightness_60_-50_30 32948 3215=30
+huesaturationlightness_60_-50_-30 32948 3215=-30
+levels_30_1_220 32924 1020=30 1022=220
+levels_30_2_220 32924 1021=2.00
+levels_30_2_220_40_200 32924 1024=40 1023=200
+colorize_150_120 32900 101=150 111=120
+posterize_4 32902 101=4
+solarize_60 32903 101=60
+threshold_60 32927 101=60
+colorbalance_0_0_0_60_0_-40 32925 113=60 114=0 115=-40
+channelmixer_50_50_0_10 32926 113=50 114=50 1078=10
+greyscale 32951
+stretch 32915
+equalize 32913
+sepiatoning 33089 ?
+agednewspaper 33090 ?
+hotwaxcoating 33051

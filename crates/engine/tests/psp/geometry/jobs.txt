@@ -1,0 +1,27 @@
+circle 33042
+pentagon 33043
+cylinderhorizontal 33040 ?
+cylindervertical 33041 ?
+perspectivehorizontal 33046 ?
+perspectivevertical 33047 ?
+pinch_50 33038 101=50
+pinch_100 33038 101=100
+punch 33039 ?
+ripple 33033 ?
+skew_0_25 33044 101=25 111=10
+spikyhalo 33075 ?
+twirl 33032 1635=180
+warp 33073 ?
+warp_0_0_80_-50 33073 1855=-50 1854=80
+wave 33034 ?
+curlyqs 33064 ?
+rotatingmirror 33074 ?
+rotatingmirror_0_0_45 33074 2160=45
+kaleidoscope_0_0_0_0_6_2 33063 1006=6 1848=2
+pattern 33065 ?
+pattern_0_0_30_0_2_4 33065 2160=30 1854=2 1855=4
+feedback 33062 ?
+pixelate 33029 101=8 111=5
+blinds 33055 ?
+motionblur_45_10 33030 2160=45 1224=10
+wind 33031 ?

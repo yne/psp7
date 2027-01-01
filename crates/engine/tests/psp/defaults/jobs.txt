@@ -1,0 +1,105 @@
+average 32930 ?
+blur 33016
+blurmore 33017
+motionblur 33030 ?
+soften 33021
+softenmore 33022
+sharpen 33018
+sharpenmore 33020
+dilate 33025
+enhance 33010
+enhancemore 33011
+erode 33027
+findall 33012
+findhorizontal 33013
+findvertical 33014
+tracecontour 33015
+addnoise 33023 ?
+despeckle 33024
+edgepreservingsmooth 32933 ?
+saltandpepperfilter 32946 ?
+texturepreservingsmooth 32932 ?
+automaticcolorbalance 32944 ?
+automaticcontrastenhancement 32935 ?
+automaticsaturationenhancement 32943 ?
+deinterlace 32939 ?
+jpegartifactremoval 32937 ?
+moirpatternremoval 32938 ?
+automaticsmallscratchremoval 32941 ?
+clarify 32936 ?
+fadecorrection 32929 ?
+manualcolorcorrection 32945 ?
+buttonize 33050 ?
+agednewspaper 33090 ?
+blackpencil 33054 ?
+brushstrokes 33081 ?
+charcoal 33060 ?
+chrome 33061 ?
+coloredchalk 33056 ?
+colorededges 33094 ?
+coloredfoil 33099 ?
+coloredpencil 33059 ?
+contours 33096 ?
+enamel 33084 ?
+glowingedges 33057 ?
+hotwaxcoating 33051
+neonglow 33058 ?
+pencil 33095 ?
+sepiatoning 33089 ?
+topography 33082 ?
+circle 33042
+curlyqs 33064 ?
+cylinderhorizontal 33040 ?
+cylindervertical 33041 ?
+pagecurl 33087 ?
+pentagon 33043
+perspectivehorizontal 33046 ?
+perspectivevertical 33047 ?
+pinch 33038 ?
+punch 33039 ?
+ripple 33033 ?
+skew 33044 ?
+spikyhalo 33075 ?
+twirl 33032 ?
+warp 33073 ?
+wave 33034 ?
+wind 33031 ?
+sunburst 33091 ?
+lights 33092 ?
+feedback 33062 ?
+kaleidoscope 33063 ?
+pattern 33065 ?
+rotatingmirror 33074 ?
+blinds 33055 ?
+emboss 33026
+fineleather 33101 ?
+fur 33097 ?
+mosaicantique 33076 ?
+mosaicglass 33077 ?
+polishedstone 33086 ?
+roughleather 33100 ?
+sandstone 33083 ?
+softplastic 33085 ?
+strawwall 33098 ?
+texture 33067 ?
+tiles 33070 ?
+weave 33053 ?
+brightnesscontrast 32908 ?
+channelmixer 32926 ?
+colorbalance 32925 ?
+curves 32947 ?
+gammacorrection 32912 ?
+highlightmidtoneshadow 32909 ?
+huesaturationlightness 32948 ?
+huemap 32923 ?
+levels 32924 ?
+redgreenblue 32911 ?
+threshold 32927 ?
+colorize 32900 ?
+greyscale 32951
+equalize 32913
+histogramadjustment 32942 ?
+stretch 32915
+negativeimage 32901
+posterize 32902 ?
+solarize 32903 ?

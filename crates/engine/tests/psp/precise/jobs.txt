@@ -1,0 +1,15 @@
+blur 33016
+blurmore 33017
+sharpen 33018
+sharpenmore 33020
+gaussianblur_0.3 33071 1349=0.3
+gaussianblur_0.7 33071 1349=0.7
+gaussianblur_1 33071 1349=1
+gaussianblur_2.5 33071 1349=2.5
+gaussianblur_5 33071 1349=5
+gaussianblur_20 33071 1349=20
+unsharpmask_2_100_5 33045 1415=2 111=100 101=5
+unsharpmask_1_250_0 33045 1415=1 111=250 101=0
+medianfilter_3 32931 1070=3
+medianfilter_9 32931 1070=9
+medianfilter_31 32931 1070=31

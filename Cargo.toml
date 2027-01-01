@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine", "crates/app", "crates/android"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+# Image code is unusably slow without optimisation, even while developing.
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Takes several times as long to build. Only what works on pixels is still made for
+# speed, everything else for size.
+[profile.small]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+opt-level = "s"
+[profile.small.package]
+engine.opt-level = 3
+heifer.opt-level = 3
+heifer-av1-dec.opt-level = 3
+heifer-av1-enc.opt-level = 3
+heifer-hevc-dec.opt-level = 3
+heifer-hevc-enc.opt-level = 3
+image.opt-level = 3
+image-webp.opt-level = 3
+zune-jpeg.opt-level = 3
+jpeg-encoder.opt-level = 3
+png.opt-level = 3
+fdeflate.opt-level = 3
+miniz_oxide.opt-level = 3
+zeno.opt-level = 3
+epaint.opt-level = 3

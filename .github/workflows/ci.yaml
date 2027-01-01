@@ -1,0 +1,196 @@
+# Checks every commit and pull request. Commits on the main branch are also published:
+# the programs as the release "latest", the browser version on GitHub Pages.
+#
+# Pages has to be switched on once: Settings > Pages > Source: GitHub Actions.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Publishing is not interrupted half way.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Fixed, so that new lints do not break old code.
+  RUSTUP_TOOLCHAIN: "1.99.1"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      # The tests of the interface draw, without a graphics card.
+      - name: Install a software renderer and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers fonts-liberation fonts-dejavu fonts-noto-cjk fonts-noto-color-emoji
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -c clippy -c rustfmt -t wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked -p app --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            target: x86_64-unknown-linux-gnu
+            file: paint
+          - name: windows-x64
+            target: x86_64-pc-windows-gnu
+            file: paint.exe
+            packages: gcc-mingw-w64-x86-64
+    name: build ${{ matrix.name }}
+    # The oldest Linux that still has support, as the program needs its glibc or newer.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${{ matrix.packages }}
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -t ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: cargo build --locked --release -p app --target ${{ matrix.target }}
+      - name: Pack
+        run: |
+          mkdir out
+          cp README.md "target/${{ matrix.target }}/release/${{ matrix.file }}" out/
+          cd out
+          if [ "${{ matrix.file }}" = paint.exe ]; then
+            zip -9 "../paint-${{ matrix.name }}.zip" ./*
+          else
+            # Keeps the program executable.
+            tar -czf "../paint-${{ matrix.name }}.tar.gz" ./*
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paint-${{ matrix.name }}
+          path: paint-${{ matrix.name }}.*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -t aarch64-apple-darwin -t x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked --release -p app --target aarch64-apple-darwin --target x86_64-apple-darwin
+      # One app for both processors. ditto keeps the signature and permissions.
+      - name: Pack
+        run: |
+          export ID="io.github.$GITHUB_REPOSITORY_OWNER.paint"
+          tools/macos/bundle.sh target/aarch64-apple-darwin/release/paint target/x86_64-apple-darwin/release/paint .
+          codesign --verify --strict Paint.app
+          lipo -info Paint.app/Contents/MacOS/paint
+          ditto -c -k --keepParent Paint.app paint-macos.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paint-macos
+          path: paint-macos.zip
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -t aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      # Without the secrets, every package has another key, so that the old version has
+      # to be removed before the new one can be installed.
+      - name: Build
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          if [ -n "$KEY" ]; then
+            export KEYSTORE="$RUNNER_TEMP/keystore"
+            echo "$KEY" | base64 -d > "$KEYSTORE"
+          fi
+          tools/android/build.sh arm64-v8a
+          mv target/android/paint-arm64-v8a.apk paint-android-arm64.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paint-android
+          path: paint-android-arm64.apk
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal -t wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: trunk@0.22.3
+      # Relative addresses, as the page is not at the root of its domain.
+      - run: trunk build --release --locked --public-url ./
+        working-directory: crates/app
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: crates/app/dist
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: [test, build, macos, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: paint-*
+          merge-multiple: true
+      # Replaces the files of the one release, so that links to them stay valid.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --silent -X PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true ||
+            gh api --silent "repos/$GH_REPO/git/refs" -f ref=refs/tags/latest -f sha="$GITHUB_SHA"
+          notes="Built from $GITHUB_SHA on $(date -u +%F)."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Latest build" --notes "$notes"
+            gh release upload latest paint-* --clobber
+          else
+            gh release create latest paint-* --verify-tag --title "Latest build" --notes "$notes"
+          fi
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: [test, web]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

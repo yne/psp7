@@ -1,0 +1,14 @@
+[package]
+name = "android"
+version.workspace = true
+edition.workspace = true
+
+# What Android loads. Empty everywhere else.
+[lib]
+name = "paint_android"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[target.'cfg(target_os = "android")'.dependencies]
+app = { path = "../app" }
